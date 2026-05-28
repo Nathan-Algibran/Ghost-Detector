@@ -61,6 +61,11 @@ dependencies {
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.compose.material3)
+  
+  // Coil for images and video/gif
+  implementation("io.coil-kt:coil-compose:2.6.0")
+  implementation("io.coil-kt:coil-video:2.6.0")
+  implementation("io.coil-kt:coil-gif:2.6.0")
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)
   // Instrumented tests

@@ -65,7 +65,7 @@ fun ARSceneLayer(
 
             // Check if looking at ghost (with cooldown to prevent rapid re-triggers)
             val now = System.currentTimeMillis()
-            if (now - lastDetectionTime > 2500) { // 2.5s cooldown
+            if (now - lastDetectionTime > 3000) { // 3s cooldown between detections
                 val detectedGhost = ghostManager.checkLookingAtGhost(cameraPose)
                 if (detectedGhost != null) {
                     lastDetectionTime = now

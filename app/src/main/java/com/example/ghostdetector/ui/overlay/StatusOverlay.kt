@@ -15,8 +15,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,19 +36,22 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Status overlay showing ghost counter and fake EMF meter.
- * Horror-themed with monospace fonts and eerie colors.
+ * Status overlay with ghost counter, EMF meter, and navigation buttons.
+ * No emoji — clean horror aesthetic.
  */
 @Composable
 fun StatusOverlay(
     modifier: Modifier = Modifier,
     foundCount: Int,
     totalCount: Int,
-    isTracking: Boolean
+    isTracking: Boolean,
+    onGhostFightClick: () -> Unit = {},
+    onCollectionClick: () -> Unit = {}
 ) {
     val emfGreen = Color(0xFF00FF41)
     val dangerRed = Color(0xFFFF1744.toInt())
-    val bgColor = Color(0xAA0A0A0A.toInt())
+    val bgColor = Color(0xDD070D07.toInt())
+    val rareBg = Color(0xDD07070D.toInt())
 
     val infiniteTransition = rememberInfiniteTransition(label = "emf")
     val emfFlicker by infiniteTransition.animateFloat(
@@ -65,68 +71,117 @@ fun StatusOverlay(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(bgColor)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
-            // Ghost counter
-            Column {
-                Text(
-                    text = "◈ ENTITIES",
-                    color = emfGreen.copy(alpha = 0.7f),
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp
-                )
-                Text(
-                    text = "$foundCount / $totalCount",
-                    color = if (foundCount == totalCount && totalCount > 0) dangerRed else emfGreen,
-                    fontSize = 24.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            // EMF Meter
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = "EMF LEVEL",
-                    color = emfColor.copy(alpha = 0.7f),
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Box(
-                    modifier = Modifier
-                        .width(120.dp)
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                ) {
-                    LinearProgressIndicator(
-                        progress = { emfLevel },
-                        modifier = Modifier
-                            .width(120.dp)
-                            .height(8.dp),
-                        color = emfColor,
-                        trackColor = Color(0xFF1A1A1A),
+            // Left: Ghost counter + EMF
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(bgColor)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "ENTITAS",
+                        color = emfGreen.copy(alpha = 0.6f),
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
+                    Text(
+                        text = "$foundCount / $totalCount",
+                        color = if (foundCount == totalCount && totalCount > 0) dangerRed else emfGreen,
+                        fontSize = 22.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold
                     )
                 }
-                Text(
-                    text = "${"%.1f".format(emfLevel * 5f)} mG",
-                    color = emfColor,
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily.Monospace
-                )
+
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = "EMF",
+                        color = emfColor.copy(alpha = 0.6f),
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Box(
+                        modifier = Modifier
+                            .width(90.dp)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                    ) {
+                        LinearProgressIndicator(
+                            progress = { emfLevel },
+                            modifier = Modifier.width(90.dp).height(6.dp),
+                            color = emfColor,
+                            trackColor = Color(0xFF1A1A1A)
+                        )
+                    }
+                    Text(
+                        text = "${"%.1f".format(emfLevel * 5f)} mG",
+                        color = emfColor,
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Right: Action buttons
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                Button(
+                    onClick = onGhostFightClick,
+                    modifier = Modifier.size(width = 120.dp, height = 40.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xCCFF1744.toInt()),
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                ) {
+                    Text(
+                        text = "GHOST FIGHT",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        letterSpacing = 0.5.sp
+                    )
+                }
+
+                Button(
+                    onClick = onCollectionClick,
+                    modifier = Modifier.size(width = 120.dp, height = 36.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = rareBg,
+                        contentColor = Color(0xFF2979FF)
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                ) {
+                    Text(
+                        text = "KOLEKSI",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.sp
+                    )
+                }
             }
         }
 
@@ -134,16 +189,16 @@ fun StatusOverlay(
         if (!isTracking) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "⚠ CALIBRATING SENSORS...",
+                text = "KALIBRASI SENSOR...",
                 color = Color(0xFFFFAB00),
-                fontSize = 11.sp,
+                fontSize = 10.sp,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(4.dp))
                     .background(Color(0x88000000.toInt()))
-                    .padding(8.dp)
+                    .padding(6.dp)
             )
         }
     }
